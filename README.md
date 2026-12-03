@@ -24,6 +24,6 @@ npx wrangler deploy --dry-run
 - Build command: `npm run build`
 - Deploy command: `npx wrangler deploy`
 - Static assets: `./out` ตาม `wrangler.toml`
-- Environment variable: `NEXT_PUBLIC_SITE_URL=https://your-domain.example`
+- Environment variable: `NEXT_PUBLIC_SITE_URL=https://nurularbag.com`
 
 เว็บไซต์นี้เป็น one-page catalog ไม่มีตะกร้าสินค้าและไม่มีการชำระเงินออนไลน์ ปุ่มสอบถามจะเปิดอีเมลหรือโทรหาร้านโดยตรง
