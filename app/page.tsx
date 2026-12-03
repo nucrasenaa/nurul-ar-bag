@@ -22,8 +22,30 @@ function localImage(product: Product) {
   return `/images/products/${product.id}.webp`;
 }
 
+function displayProductName(product: Product) {
+  const aliases = product.brand === 'MATIN KIM' ? [product.brand, 'MATIN'] : [product.brand];
+  return aliases.reduce((name, alias) => {
+    const escapedAlias = alias.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return name.replace(new RegExp(`\\b${escapedAlias}\\b`, 'gi'), '').replace(/\s{2,}/g, ' ').trim();
+  }, product.name);
+}
+
 function formatPrice(price: number) {
   return new Intl.NumberFormat('th-TH').format(price);
+}
+
+const demoPriceBands: Record<ProductCategory, number[]> = {
+  all: [290, 390, 490, 590, 690, 790, 890],
+  shoulder: [390, 490, 590, 690, 790, 890],
+  backpack: [490, 590, 690, 790, 890, 990],
+  anello: [290, 390, 490, 590, 690],
+  utility: [100, 190, 290, 390, 490],
+};
+
+function demoPrice(product: Product) {
+  const seed = [...product.id].reduce((total, character) => total + character.charCodeAt(0), 0);
+  const prices = demoPriceBands[product.category];
+  return prices[seed % prices.length];
 }
 
 function Icon({ name, size = 20 }: { name: 'arrow' | 'close' | 'menu' | 'search' | 'mail' | 'phone'; size?: number }) {
@@ -40,15 +62,15 @@ function Icon({ name, size = 20 }: { name: 'arrow' | 'close' | 'menu' | 'search'
 function ProductCard({ product, index, onOpen }: { product: Product; index: number; onOpen: (product: Product) => void }) {
   return (
     <article className="product-card">
-      <button className="product-image-button" type="button" onClick={() => onOpen(product)} aria-label={`ดูรายละเอียด ${product.name}`}>
+      <button className="product-image-button" type="button" onClick={() => onOpen(product)} aria-label={`ดูรายละเอียด ${displayProductName(product)}`}>
         <span className="product-number">{String(index + 1).padStart(2, '0')}</span>
-        <img src={localImage(product)} alt={product.name} width="900" height="1100" loading={index < 8 ? 'eager' : 'lazy'} />
+        <img src={localImage(product)} alt={displayProductName(product)} width="900" height="1100" loading={index < 8 ? 'eager' : 'lazy'} />
         <span className="product-open">ดูรายละเอียด <Icon name="arrow" size={16} /></span>
       </button>
       <div className="product-card-body">
-        <div className="product-card-meta"><span>{product.brand}</span><span>{product.color || 'เลือกสี'}</span></div>
-        <h3>{product.name}</h3>
-        <div className="product-card-price"><span>ราคาอ้างอิง</span><strong>฿{formatPrice(product.price)}</strong></div>
+        <div className="product-card-meta"><span>{categoryLabels[product.category]}</span><span>{product.color || 'เลือกสี'}</span></div>
+        <h3>{displayProductName(product)}</h3>
+        <div className="product-card-price"><span>ราคา</span><strong>฿{formatPrice(demoPrice(product))}</strong></div>
       </div>
     </article>
   );
@@ -67,23 +89,23 @@ function ProductDialog({ product, onClose }: { product: Product | null; onClose:
   }, [onClose, product]);
 
   if (!product) return null;
-  const subject = encodeURIComponent(`สอบถามสินค้า ${product.name}`);
+  const productName = displayProductName(product);
+  const subject = encodeURIComponent(`สอบถามสินค้า ${productName}`);
   return (
     <div className="dialog-layer" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}>
       <section className="product-dialog" role="dialog" aria-modal="true" aria-labelledby="product-dialog-title">
         <button className="dialog-close" type="button" onClick={onClose} aria-label="ปิดรายละเอียดสินค้า"><Icon name="close" /></button>
-        <div className="dialog-image"><img src={localImage(product)} alt={product.name} width="900" height="1100" /></div>
+        <div className="dialog-image"><img src={localImage(product)} alt={productName} width="900" height="1100" /></div>
         <div className="dialog-content">
-          <div className="dialog-topline"><span>{product.brand}</span><span>{categoryLabels[product.category]}</span></div>
-          <h2 id="product-dialog-title">{product.name}</h2>
-          <p className="dialog-price">฿{formatPrice(product.price)} <span>ราคาอ้างอิง</span></p>
+          <div className="dialog-topline"><span>{categoryLabels[product.category]}</span><span>{product.color || 'เลือกสี'}</span></div>
+          <h2 id="product-dialog-title">{productName}</h2>
+          <p className="dialog-price">฿{formatPrice(demoPrice(product))} <span>ราคา</span></p>
           <p className="dialog-description">รายละเอียดสินค้าและราคาจัดทำไว้สำหรับดูเป็นตัวอย่างในเว็บไซต์ สามารถสอบถามสีและสต็อกล่าสุดกับร้านได้โดยตรง</p>
           <dl className="detail-list">
-            <div><dt>แบรนด์</dt><dd>{product.brand}</dd></div>
             <div><dt>ประเภท</dt><dd>{categoryLabels[product.category]}</dd></div>
             <div><dt>สีที่แสดง</dt><dd>{product.color || 'ไม่ระบุสี'}</dd></div>
           </dl>
-          <p className="dialog-source-note">ชื่อและราคาอ้างอิงจากรายการสินค้าจริงบน Central Online สำหรับเดโมนี้</p>
+          <p className="dialog-source-note">ชื่อสินค้าอ้างอิงจากรายการจริง ส่วนราคาที่แสดงเป็นราคาเดโมช่วง 100 ถึง 1,000 บาท</p>
           <div className="dialog-actions">
             <a className="button button-primary" href={`mailto:${company.email}?subject=${subject}`}><Icon name="mail" size={18} /> สอบถามชิ้นนี้</a>
             <a className="button button-secondary" href={`tel:${company.phone}`}><Icon name="phone" size={18} /> โทรหาร้าน</a>
@@ -107,7 +129,7 @@ export default function HomePage() {
     const normalized = searchTerm.trim().toLowerCase();
     return products.filter((product) => {
       const matchesCategory = activeCategory === 'all' || product.category === activeCategory;
-      const matchesSearch = !normalized || `${product.name} ${product.brand} ${product.color}`.toLowerCase().includes(normalized);
+      const matchesSearch = !normalized || `${displayProductName(product)} ${product.color}`.toLowerCase().includes(normalized);
       return matchesCategory && matchesSearch;
     });
   }, [activeCategory, searchTerm]);
@@ -125,7 +147,7 @@ export default function HomePage() {
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'แคตตาล็อกกระเป๋า NURUL AR BAG',
-      itemListElement: products.map((product) => ({ '@type': 'Offer', priceCurrency: 'THB', price: product.price, itemOffered: { '@type': 'Product', name: product.name, brand: product.brand, image: `${siteUrl}${localImage(product)}` } })),
+      itemListElement: products.map((product) => ({ '@type': 'Offer', priceCurrency: 'THB', price: demoPrice(product), itemOffered: { '@type': 'Product', name: displayProductName(product), image: `${siteUrl}${localImage(product)}` } })),
     },
   };
 
@@ -157,11 +179,11 @@ export default function HomePage() {
               <a className="button button-primary" href="#catalogue">เปิดดูแคตตาล็อก <Icon name="arrow" size={18} /></a>
               <a className="text-link" href={`tel:${company.phone}`}>สอบถามร้าน <Icon name="arrow" size={17} /></a>
             </div>
-            <div className="hero-spec"><span>ตัวอย่างสินค้า</span><strong>{heroProduct.brand}</strong><span>{heroProduct.name}</span></div>
+            <div className="hero-spec"><span>ตัวอย่างสินค้า</span><strong>{categoryLabels[heroProduct.category]}</strong><span>{displayProductName(heroProduct)}</span></div>
           </div>
           <figure className="hero-figure">
-            <img src={localImage(heroProduct)} alt={heroProduct.name} width="900" height="1100" fetchPriority="high" />
-            <figcaption><span>ใบเด่นจากแคตตาล็อก</span><span>฿{formatPrice(heroProduct.price)}</span></figcaption>
+            <img src={localImage(heroProduct)} alt={displayProductName(heroProduct)} width="900" height="1100" fetchPriority="high" />
+            <figcaption><span>ใบเด่นจากแคตตาล็อก</span><span>฿{formatPrice(demoPrice(heroProduct))}</span></figcaption>
           </figure>
         </div>
       </section>
@@ -181,11 +203,11 @@ export default function HomePage() {
           </div>
           <div className="featured-layout">
             <button className="feature-lead" type="button" onClick={() => setSelectedProduct(featured[0])}>
-              <img src={localImage(featured[0])} alt={featured[0].name} width="900" height="1100" loading="lazy" />
-              <span className="feature-caption"><strong>{featured[0].brand}</strong><span>{featured[0].name}</span><em>ดูใบนี้ <Icon name="arrow" size={16} /></em></span>
+              <img src={localImage(featured[0])} alt={displayProductName(featured[0])} width="900" height="1100" loading="lazy" />
+              <span className="feature-caption"><strong>{categoryLabels[featured[0].category]}</strong><span>{displayProductName(featured[0])}</span><em>ดูใบนี้ <Icon name="arrow" size={16} /></em></span>
             </button>
             <div className="feature-list">
-              {featured.slice(1).map((product) => <button className="feature-row" type="button" key={product.id} onClick={() => setSelectedProduct(product)}><span className="feature-row-image"><img src={localImage(product)} alt={product.name} width="900" height="1100" loading="lazy" /></span><span><strong>{product.brand}</strong><span>{product.name}</span><em>฿{formatPrice(product.price)}</em></span><Icon name="arrow" size={18} /></button>)}
+              {featured.slice(1).map((product) => <button className="feature-row" type="button" key={product.id} onClick={() => setSelectedProduct(product)}><span className="feature-row-image"><img src={localImage(product)} alt={displayProductName(product)} width="900" height="1100" loading="lazy" /></span><span><strong>{categoryLabels[product.category]}</strong><span>{displayProductName(product)}</span><em>฿{formatPrice(demoPrice(product))}</em></span><Icon name="arrow" size={18} /></button>)}
             </div>
           </div>
         </div>
@@ -201,7 +223,7 @@ export default function HomePage() {
             <div className="filter-list" role="tablist" aria-label="กรองประเภทกระเป๋า">
               {categoryOrder.map((category) => <button className={activeCategory === category ? 'filter-button is-active' : 'filter-button'} type="button" role="tab" aria-selected={activeCategory === category} key={category} onClick={() => setActiveCategory(category)}>{categoryLabels[category]}</button>)}
             </div>
-            <label className="search-box"><span className="visually-hidden">ค้นหากระเป๋า</span><Icon name="search" size={18} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="ค้นหาชื่อหรือแบรนด์" /></label>
+            <label className="search-box"><span className="visually-hidden">ค้นหากระเป๋า</span><Icon name="search" size={18} /><input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="ค้นหาชื่อกระเป๋า" /></label>
           </div>
           <div className="catalogue-meta"><span>{filteredProducts.length} รายการที่แสดง</span><span>{categoryNotes[activeCategory]}</span></div>
           {filteredProducts.length > 0 ? <div className="product-grid">{filteredProducts.map((product, index) => <ProductCard product={product} index={index} key={product.id} onOpen={setSelectedProduct} />)}</div> : <div className="empty-state">ไม่พบรายการที่ตรงกับคำค้น <button type="button" onClick={() => setSearchTerm('')}>ล้างคำค้น</button></div>}
@@ -212,7 +234,7 @@ export default function HomePage() {
         <div className="container routine-layout">
           <div className="routine-intro"><h2>สามวัน สามทรง</h2><p>ใบเดียวไม่ได้เหมาะกับทุกทาง เลือกทรงจากของที่ต้องพกและระยะทางที่กำลังจะไป</p></div>
           <div className="routine-list">
-            {routineProducts.map((product, index) => <button type="button" className="routine-row" key={product.id} onClick={() => setSelectedProduct(product)}><span className="routine-number">{String(index + 1).padStart(2, '0')}</span><span className="routine-image"><img src={localImage(product)} alt={product.name} width="900" height="1100" loading="lazy" /></span><span className="routine-text"><strong>{index === 0 ? 'วันที่อยากคล่องตัว' : index === 1 ? 'วันที่ต้องพกเพิ่ม' : 'วันที่ออกไปไกล'}</strong><span>{product.name}</span><em>{product.brand}</em></span><Icon name="arrow" size={18} /></button>)}
+            {routineProducts.map((product, index) => <button type="button" className="routine-row" key={product.id} onClick={() => setSelectedProduct(product)}><span className="routine-number">{String(index + 1).padStart(2, '0')}</span><span className="routine-image"><img src={localImage(product)} alt={displayProductName(product)} width="900" height="1100" loading="lazy" /></span><span className="routine-text"><strong>{index === 0 ? 'วันที่อยากคล่องตัว' : index === 1 ? 'วันที่ต้องพกเพิ่ม' : 'วันที่ออกไปไกล'}</strong><span>{displayProductName(product)}</span><em>{categoryLabels[product.category]}</em></span><Icon name="arrow" size={18} /></button>)}
           </div>
         </div>
       </section>

@@ -17,7 +17,7 @@ npm run build
 npx wrangler deploy --dry-run
 ```
 
-สินค้าจริง 60 รายการถูกเก็บข้อมูลไว้ใน `lib/products.ts` และดาวน์โหลดภาพสินค้าไว้ใน `public/images/products` พร้อมลิงก์อ้างอิงจาก Central Online ราคาและสต็อกอาจเปลี่ยนแปลงตามต้นทาง
+สินค้าจริง 60 รายการถูกเก็บข้อมูลไว้ใน `lib/products.ts` และดาวน์โหลดภาพสินค้าไว้ใน `public/images/products` พร้อมลิงก์อ้างอิงจาก Central Online ชื่อสินค้าอ้างอิงจากรายการจริง ส่วนราคาที่แสดงบนเว็บไซต์เป็นราคาเดโมช่วง 100 ถึง 1,000 บาท
 
 ## Cloudflare Workers
 
