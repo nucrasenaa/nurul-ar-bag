@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#f2f0e9"/>
+  <path d="M0 0h1200v22H0z" fill="#0f1714"/>
+  <path d="M720 22h480v608H720z" fill="#dfe6dc"/>
+  <path d="M850 214h250l-24 230H874l-24-230Z" fill="#0f1714"/>
+  <path d="M910 218v-38a65 65 0 0 1 130 0v38" fill="none" stroke="#347a5a" stroke-width="18"/>
+  <path d="M850 270h250" stroke="#347a5a" stroke-width="13"/>
+  <text x="82" y="156" fill="#347a5a" font-family="Arial, sans-serif" font-size="24" letter-spacing="2">NURUL AR BAG</text>
+  <text x="78" y="300" fill="#0f1714" font-family="Arial, sans-serif" font-size="92" font-weight="700">ถือความเป็นคุณ</text>
+  <text x="82" y="405" fill="#0f1714" font-family="Georgia, serif" font-size="42">กระเป๋าที่เข้ากับทุกวัน</text>
+  <path d="M82 490h510" stroke="#0f1714" stroke-width="4"/>
+  <text x="82" y="540" fill="#4d5b50" font-family="Arial, sans-serif" font-size="24">แฟชั่น · ใช้งาน · หาดใหญ่</text>
+</svg>
